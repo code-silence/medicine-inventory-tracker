@@ -742,7 +742,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   List get items => box.values.toList();
 
   List get filteredItems {
-    return items.where((item) {
+    final list = items.where((item) {
       final matchSearch = item['itemName'].toString().toLowerCase().contains(
         search.toLowerCase(),
       );
@@ -753,6 +753,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
       return matchSearch && matchLocation;
     }).toList();
+
+    int _ts(Map item) {
+      try {
+        if (item['timestamp'] != null) return item['timestamp'] as int;
+        return DateTime.parse(item['date'].toString()).millisecondsSinceEpoch;
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    list.sort((a, b) => _ts(b).compareTo(_ts(a)));
+
+    return list;
   }
 
   void deleteHistory(String id) {
@@ -885,7 +898,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               title: Text(item['itemName']),
 
                               subtitle: Text(
-                                "${item['district']} • ${item['quantity']} pcs",
+                                "${item['district']} • ${item['quantity']} vials",
                               ),
 
                               trailing: Column(
