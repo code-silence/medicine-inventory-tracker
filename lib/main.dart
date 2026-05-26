@@ -6,6 +6,32 @@ import 'package:hive/hive.dart';
 import 'screens/delivery_screen.dart';
 import 'widgets/empty_state.dart';
 
+// Helper: push a page with a subtle fade+slide transition
+Future<T?> pushWithTransition<T>(BuildContext context, Widget page) {
+  return Navigator.of(context).push<T>(
+    PageRouteBuilder(
+      transitionDuration: const Duration(milliseconds: 300),
+      pageBuilder: (context, animation, secondaryAnimation) => page,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeInOut,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.05),
+              end: Offset.zero,
+            ).animate(curved),
+            child: child,
+          ),
+        );
+      },
+    ),
+  );
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
@@ -66,7 +92,21 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: pages[currentIndex],
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 350),
+        transitionBuilder: (child, animation) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+        child: pages[currentIndex],
+        layoutBuilder: (currentChild, previousChildren) {
+          return Stack(
+            children: [
+              ...previousChildren,
+              if (currentChild != null) currentChild,
+            ],
+          );
+        },
+      ),
 
       bottomNavigationBar: NavigationBar(
         selectedIndex: currentIndex,
@@ -124,10 +164,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final box = Hive.box('inventoryBox');
 
   void editItem(BuildContext context, Map item) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => AddItemScreen(item: item)),
-    ).then((_) {
+    pushWithTransition(context, AddItemScreen(item: item)).then((_) {
       setState(() {});
     });
   }
@@ -168,11 +205,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: const Text("Add Item"),
                         onTap: () {
                           Navigator.pop(context);
-                          Navigator.push(
+                          pushWithTransition(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => const AddItemScreen(),
-                            ),
+                            const AddItemScreen(),
                           ).then((_) => setState(() {}));
                         },
                       ),
@@ -182,11 +217,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         title: const Text("Add Delivery"),
                         onTap: () {
                           Navigator.pop(context);
-                          Navigator.push(
+                          pushWithTransition(
                             context,
-                            MaterialPageRoute(
-                              builder: (_) => const DeliveryScreen(),
-                            ),
+                            const DeliveryScreen(),
                           ).then((_) => setState(() {}));
                         },
                       ),
@@ -206,6 +239,13 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const Text(
+                "Welcome back, user👋",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+              ),
+
+              const SizedBox(height: 8),
+
               const Text(
                 "Dashboard",
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
@@ -501,11 +541,9 @@ class _StockScreenState extends State<StockScreen> {
                                 : Colors.white,
                             child: GestureDetector(
                               onLongPress: () {
-                                Navigator.push(
+                                pushWithTransition(
                                   context,
-                                  MaterialPageRoute(
-                                    builder: (_) => AddItemScreen(item: item),
-                                  ),
+                                  AddItemScreen(item: item),
                                 ).then((_) => setState(() {}));
                               },
                               child: ListTile(
