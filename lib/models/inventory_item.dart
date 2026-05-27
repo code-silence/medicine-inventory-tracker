@@ -1,7 +1,7 @@
 class InventoryItem {
   String id;
   String name;
-  String category; // medicine or syringe
+  String category; // medicine, syringe, or epi
   String unit;
   int totalStock;
   int remainingStock;

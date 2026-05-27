@@ -86,7 +86,12 @@ class _AddItemScreenState extends State<AddItemScreen> {
       stockController.text = rem;
       category = widget.item!['category'] ?? 'medicine';
       unit =
-          widget.item!['unit'] ?? (category == 'medicine' ? 'vial' : 'piece');
+          widget.item!['unit'] ??
+          (category == 'medicine'
+              ? 'vial'
+              : category == 'syringe'
+              ? 'piece'
+              : 'box');
     }
   }
 
@@ -120,15 +125,20 @@ class _AddItemScreenState extends State<AddItemScreen> {
             const SizedBox(height: 12),
 
             DropdownButtonFormField(
-              value: category,
+              initialValue: category,
               items: const [
                 DropdownMenuItem(value: 'medicine', child: Text("Medicine")),
                 DropdownMenuItem(value: 'syringe', child: Text("Syringe")),
+                DropdownMenuItem(value: 'epi', child: Text("EPI Logistics")),
               ],
               onChanged: (value) {
                 setState(() {
                   category = value!;
-                  unit = category == 'medicine' ? 'vial' : 'piece';
+                  unit = category == 'medicine'
+                      ? 'vial'
+                      : category == 'syringe'
+                      ? 'piece'
+                      : 'box';
                 });
               },
               decoration: const InputDecoration(

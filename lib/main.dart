@@ -154,6 +154,8 @@ class HomeScreen extends StatefulWidget {
         return Icons.medication;
       case 'syringe':
         return Icons.healing;
+      case 'epi':
+        return Icons.local_shipping;
       default:
         return Icons.inventory_2;
     }
@@ -177,6 +179,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int get totalSyringes {
     return items.where((e) => e['category'] == 'syringe').length;
+  }
+
+  int get totalEpi {
+    return items.where((e) => e['category'] == 'epi').length;
   }
 
   int get lowStock {
@@ -260,7 +266,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     totalMedicines.toString(),
                     Icons.medication,
                   ),
+                  const SizedBox(width: 10),
                   _card("Syringes", totalSyringes.toString(), Icons.healing),
+                  const SizedBox(width: 10),
+                  _card("Logistics", totalEpi.toString(), Icons.local_shipping),
                 ],
               ),
 
@@ -290,7 +299,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: items.isEmpty
                     ? const EmptyState(
                         title: "No Items Yet",
-                        subtitle: "Add medicines or syringes to get started",
+                        subtitle:
+                            "Add medicines, syringes, or logistics to get started",
                         icon: Icons.inventory_2,
                       )
                     : ListView.builder(
@@ -349,7 +359,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 subtitle: Text(
                                   item['category'] == 'medicine'
                                       ? 'Medicine'
-                                      : 'Syringe',
+                                      : item['category'] == 'syringe'
+                                      ? 'Syringe'
+                                      : 'EPI Logistics',
                                 ),
                                 trailing: Text(
                                   "Stock: ${item['remainingStock']}",
@@ -397,6 +409,8 @@ class _HomeScreenState extends State<HomeScreen> {
         return Icons.medication;
       case 'syringe':
         return Icons.healing;
+      case 'epi':
+        return Icons.local_shipping;
       default:
         return Icons.inventory_2;
     }
@@ -465,13 +479,14 @@ class _StockScreenState extends State<StockScreen> {
             const SizedBox(height: 10),
 
             // FILTER CHIPS
-            Row(
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 _chip("All", "all"),
-                const SizedBox(width: 8),
                 _chip("Medicine", "medicine"),
-                const SizedBox(width: 8),
                 _chip("Syringe", "syringe"),
+                _chip("EPI", "epi"),
               ],
             ),
 
@@ -550,13 +565,15 @@ class _StockScreenState extends State<StockScreen> {
                                 leading: Icon(
                                   item['category'] == 'medicine'
                                       ? Icons.medication
-                                      : Icons.healing,
+                                      : item['category'] == 'syringe'
+                                      ? Icons.healing
+                                      : Icons.local_shipping,
                                 ),
 
                                 title: Text(item['name']),
 
                                 subtitle: Text(
-                                  "Category: ${item['category']}  |  Stock: ${item['remainingStock']}",
+                                  "Category: ${_categoryLabel(item['category'])}  |  Stock: ${item['remainingStock']}",
                                 ),
 
                                 trailing: isLowStock
@@ -579,6 +596,13 @@ class _StockScreenState extends State<StockScreen> {
         ),
       ),
     );
+  }
+
+  String _categoryLabel(String category) {
+    if (category == 'medicine') return 'Medicine';
+    if (category == 'syringe') return 'Syringe';
+    if (category == 'epi') return 'EPI Logistics';
+    return category.toString();
   }
 
   Widget _chip(String label, String value) {
@@ -622,6 +646,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   int get syringeCount => items.where((e) => e['category'] == 'syringe').length;
 
+  int get epiCount => items.where((e) => e['category'] == 'epi').length;
+
   int get lowStock =>
       items.where((e) => (e['remainingStock'] ?? 0) <= 10).length;
 
@@ -635,11 +661,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final total = (medicineCount + syringeCount).toDouble();
+    final total = (medicineCount + syringeCount + epiCount).toDouble();
 
     final double medicinePercent = total == 0 ? 0.0 : medicineCount / total;
 
     final double syringePercent = total == 0 ? 0.0 : syringeCount / total;
+
+    final double epiPercent = total == 0 ? 0.0 : epiCount / total;
 
     return Scaffold(
       appBar: AppBar(title: const Text("Analytics")),
@@ -672,6 +700,8 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 _card("Medicines", medicineCount.toString()),
                 const SizedBox(width: 10),
                 _card("Syringes", syringeCount.toString()),
+                const SizedBox(width: 10),
+                _card("Logistics", epiCount.toString()),
               ],
             ),
 
@@ -690,6 +720,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               children: [
                 _circle("Medicine", medicinePercent, Colors.teal),
                 _circle("Syringe", syringePercent, Colors.orange),
+                _circle("Logistics", epiPercent, Colors.blue),
               ],
             ),
 
@@ -838,7 +869,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
             // LOCATION FILTER
             DropdownButtonFormField<String>(
-              value: selectedLocation,
+              initialValue: selectedLocation,
               items: [
                 const DropdownMenuItem(
                   value: "all",
@@ -936,7 +967,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                               title: Text(item['itemName']),
 
                               subtitle: Text(
-                                "${item['district']} • ${item['quantity']} vials",
+                                "${item['district']} • ${item['quantity']} units",
                               ),
 
                               trailing: Column(
