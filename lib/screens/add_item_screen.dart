@@ -15,7 +15,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
   final nameController = TextEditingController();
   final stockController = TextEditingController();
 
-  String category = 'medicine';
+  String category = 'vaccine';
   String unit = 'vial';
 
   final box = Hive.box('inventoryBox');
@@ -84,10 +84,10 @@ class _AddItemScreenState extends State<AddItemScreen> {
       nameController.text = widget.item!['name'] ?? '';
       final rem = widget.item!['remainingStock']?.toString() ?? '';
       stockController.text = rem;
-      category = widget.item!['category'] ?? 'medicine';
+      category = widget.item!['category'] ?? 'vaccine';
       unit =
           widget.item!['unit'] ??
-          (category == 'medicine'
+          (category == 'vaccine'
               ? 'vial'
               : category == 'syringe'
               ? 'piece'
@@ -127,14 +127,14 @@ class _AddItemScreenState extends State<AddItemScreen> {
             DropdownButtonFormField(
               initialValue: category,
               items: const [
-                DropdownMenuItem(value: 'medicine', child: Text("Medicine")),
+                DropdownMenuItem(value: 'vaccine', child: Text("Vaccine")),
                 DropdownMenuItem(value: 'syringe', child: Text("Syringe")),
                 DropdownMenuItem(value: 'epi', child: Text("EPI Logistics")),
               ],
               onChanged: (value) {
                 setState(() {
                   category = value!;
-                  unit = category == 'medicine'
+                  unit = category == 'vaccine'
                       ? 'vial'
                       : category == 'syringe'
                       ? 'piece'

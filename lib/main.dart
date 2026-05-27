@@ -150,7 +150,7 @@ class HomeScreen extends StatefulWidget {
 
   IconData getIcon(String category) {
     switch (category) {
-      case 'medicine':
+      case 'vaccine':
         return Icons.medication;
       case 'syringe':
         return Icons.healing;
@@ -174,7 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
   List get items => box.values.toList();
 
   int get totalMedicines {
-    return items.where((e) => e['category'] == 'medicine').length;
+    return items.where((e) => e['category'] == 'vaccine').length;
   }
 
   int get totalSyringes {
@@ -262,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Row(
                 children: [
                   _card(
-                    "Medicines",
+                    "Vaccines",
                     totalMedicines.toString(),
                     Icons.medication,
                   ),
@@ -300,7 +300,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ? const EmptyState(
                         title: "No Items Yet",
                         subtitle:
-                            "Add medicines, syringes, or logistics to get started",
+                            "Add vaccines, syringes, or logistics to get started",
                         icon: Icons.inventory_2,
                       )
                     : ListView.builder(
@@ -357,8 +357,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 leading: Icon(getIcon(item['category'])),
                                 title: Text(item['name']),
                                 subtitle: Text(
-                                  item['category'] == 'medicine'
-                                      ? 'Medicine'
+                                  item['category'] == 'vaccine'
+                                      ? 'Vaccine'
                                       : item['category'] == 'syringe'
                                       ? 'Syringe'
                                       : 'EPI Logistics',
@@ -405,7 +405,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   IconData getIcon(String category) {
     switch (category) {
-      case 'medicine':
+      case 'vaccine':
         return Icons.medication;
       case 'syringe':
         return Icons.healing;
@@ -484,7 +484,7 @@ class _StockScreenState extends State<StockScreen> {
               runSpacing: 8,
               children: [
                 _chip("All", "all"),
-                _chip("Medicine", "medicine"),
+                _chip("Vaccine", "vaccine"),
                 _chip("Syringe", "syringe"),
                 _chip("EPI", "epi"),
               ],
@@ -563,7 +563,7 @@ class _StockScreenState extends State<StockScreen> {
                               },
                               child: ListTile(
                                 leading: Icon(
-                                  item['category'] == 'medicine'
+                                  item['category'] == 'vaccine'
                                       ? Icons.medication
                                       : item['category'] == 'syringe'
                                       ? Icons.healing
@@ -599,7 +599,7 @@ class _StockScreenState extends State<StockScreen> {
   }
 
   String _categoryLabel(String category) {
-    if (category == 'medicine') return 'Medicine';
+    if (category == 'vaccine') return 'Vaccine';
     if (category == 'syringe') return 'Syringe';
     if (category == 'epi') return 'EPI Logistics';
     return category.toString();
@@ -642,7 +642,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   List get items => box.values.toList();
 
   int get medicineCount =>
-      items.where((e) => e['category'] == 'medicine').length;
+      items.where((e) => e['category'] == 'vaccine').length;
 
   int get syringeCount => items.where((e) => e['category'] == 'syringe').length;
 
@@ -697,7 +697,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
             Row(
               children: [
-                _card("Medicines", medicineCount.toString()),
+                _card("Vaccines", medicineCount.toString()),
                 const SizedBox(width: 10),
                 _card("Syringes", syringeCount.toString()),
                 const SizedBox(width: 10),
@@ -718,7 +718,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _circle("Medicine", medicinePercent, Colors.teal),
+                _circle("Vaccine", medicinePercent, Colors.teal),
                 _circle("Syringe", syringePercent, Colors.orange),
                 _circle("Logistics", epiPercent, Colors.blue),
               ],
